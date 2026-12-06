@@ -1,76 +1,122 @@
 
-import React, { useState } from "react";
+import React, { useContext } from 'react'
+import { useForm } from 'react-hook-form'
+import './losi.css'
+import { Conexapi } from '../dadi/Conexapi.jsx'
 
-const Login = ({ userData, setToggle, setIsLoggedIn }) => {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
+const Login = () => {
 
-  const handleLogin = (e) => {
-    e.preventDefault();
+  const {
+    data,
+    setIsAuthenticated,
+    setIsLoggedIn
+  } = useContext(Conexapi)
 
-    const user = userData.find(
-      (user) =>
-        user.email === email &&
-        user.password === password
-    );
+  const {
+    register,
+    reset,
+    handleSubmit,
+    formState: { errors }
+  } = useForm({
+    mode: "onChange",
+    defaultValues: {
+      email: "",
+      password: ""
+    }
+  })
+
+  const handleLogin = (formData) => {
+
+    const user = data.find(
+      (item) =>
+        item.email === formData.email &&
+        item.password === formData.password
+    )
 
     if (user) {
-      setError("");
-      setIsLoggedIn(true);
+
+      console.log("Login successful")
+      alert("Login successful")
+
+      const userData = {
+        name: user.name,
+        email: user.email
+      }
+
+      console.log("User Data:", userData)
+
+      setIsAuthenticated(true)
+      reset()
+
     } else {
-      setError("Email ya password galat hai. Pehle Signup karo.");
+      alert("Invalid email or password")
     }
-  };
+  }
 
   return (
-    <div className="bg-white w-90 max-w-[90vw] p-8 rounded-2xl shadow-2xl border border-gray-100 flex flex-col gap-6">
-      <h1 className="text-3xl font-bold text-gray-800 text-center">
-        Login Screen
-      </h1>
+    <div>
 
-      <form onSubmit={handleLogin} className="flex flex-col gap-5">
-        <input
-          className="p-3 border border-gray-300 rounded-lg outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-          type="email"
-          placeholder="Email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          required
-        />
+      <form
+        className="container"
+        onSubmit={handleSubmit(handleLogin)}
+      >
 
-        <input
-          className="p-3 border border-gray-300 rounded-lg outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-          type="password"
-          placeholder="Password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          required
-        />
+        <div className="login">
 
-        {error && (
-          <p className="text-sm text-red-600">{error}</p>
-        )}
+          <h1>Login</h1>
 
-        <button
-          type="submit"
-          className="p-3 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition duration-200"
-        >
-          Login
-        </button>
+          <input
+            type="email"
+            placeholder="Enter your email"
+            {...register("email", {
+              required: "Email is required",
+              pattern: {
+                value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
+                message: "Invalid email address"
+              }
+            })}
+          />
 
-        <p className="text-center text-sm text-gray-600">
-          Don't have an account?{" "}
-          <span
-            onClick={() => setToggle((prev) => !prev)}
-            className="text-blue-600 cursor-pointer font-semibold hover:underline"
-          >
-            Register here
-          </span>
-        </p>
+          <p className="err">
+            {errors.email && errors.email.message}
+          </p>
+
+          <input
+            type="password"
+            placeholder="Enter your password"
+            {...register("password", {
+              required: "Password is required",
+              minLength: {
+                value: 6,
+                message: "Password must be at least 6 characters long"
+              },
+              maxLength: {
+                value: 20,
+                message: "Password must be at most 20 characters long"
+              }
+            })}
+          />
+
+          <p className="err">
+            {errors.password && errors.password.message}
+          </p>
+
+          <button type="submit">Login</button>
+
+          <p>
+            Don't have an account?
+            <span
+              id="span"
+              onClick={() => setIsLoggedIn(false)}
+            >
+              Register
+            </span>
+          </p>
+
+        </div>
       </form>
     </div>
-  );
-};
+  )
+}
 
-export default Login;
+export default Login

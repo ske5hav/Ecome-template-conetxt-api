@@ -1,47 +1,88 @@
 
-import React, { useState } from "react";
-import Login from "./componant/login.jsx";
-import Singup from "./componant/singup.jsx";
-import Home from "./componant/Home.jsx";
+import React, { useContext } from 'react'
+import { Routes, Route, Navigate } from 'react-router-dom'
 
-function App() {
-  const [toggle, setToggle] = useState(true);
+import Cart from './produt/card.jsx'
+import Login from './componant/Login.jsx'
+import Signup from './componant/Singup.jsx'
+import Navbar from './componant/Navbar.jsx'
+import Home from './produt/Home.jsx'
+import Contact from './produt/Contact.jsx'
+import Front from './produt/Front.jsx'
 
-  const [userData, setUsetData] = useState([]);
+import { Conexapi } from './dadi/Conexapi.jsx'
 
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
+const App = () => {
+
+  const {
+    isLoggedIn,
+    setIsLoggedIn,
+    isAuthenticated
+  } = useContext(Conexapi)
 
   return (
-    <div className="min-h-screen w-full bg-gray-300 text-black">
-      {isLoggedIn ? (
-        <div className="min-h-screen w-full">
-          <Home
-            userData={userData}
-            setToggle={setToggle}
-            setIsLoggedIn={setIsLoggedIn}
-            setUsetData={setUsetData}
-          />
-        </div>
-      ) : (
-        <div className="flex min-h-screen w-full items-center justify-center p-10 ">
-          <div className="w-full max-w-md">
-            {toggle ? (
-              <Login
-                 userData={userData}
-                 setToggle={setToggle}
-                 setIsLoggedIn={setIsLoggedIn}
-              />
-            ) : (
-              <Singup
-                setToggle={setToggle}
-                setUsetData={setUsetData}
-              />
-            )}
-          </div>
-        </div>
-      )}
+    <div>
+
+      {isAuthenticated && <Navbar />}
+
+      <Routes>
+
+        {/* Login / Signup */}
+        <Route
+          path="/login"
+          element={
+            isAuthenticated
+              ? <Navigate to="/" />
+              : isLoggedIn
+                ? <Login setIsLoggedIn={setIsLoggedIn} />
+                : <Signup setIsLoggedIn={setIsLoggedIn} />
+          }
+        />
+
+        {/* Front Page */}
+        <Route
+          path="/"
+          element={
+            isAuthenticated
+              ? <Home />
+              : <Navigate to="/login"  />
+          }
+        />
+
+        {/* Home Page */}
+        <Route
+          path="/home"
+          element={
+            isAuthenticated
+              ? <Home />
+              : <Navigate to="/login" />
+          }
+        />
+
+        {/* Cart */}
+        <Route
+          path="/cart"
+          element={
+            isAuthenticated
+              ? <Cart />
+              : <Navigate to="/login" />
+          }
+        />
+
+        {/* Contact */}
+        <Route
+          path="/contact"
+          element={
+            isAuthenticated
+              ? <Contact />
+              : <Navigate to="/login" />
+          }
+        />
+
+      </Routes>
+
     </div>
-  );
+  )
 }
 
-export default App;
+export default App

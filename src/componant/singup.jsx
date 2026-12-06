@@ -1,92 +1,122 @@
 
-import React, { useState } from "react";
+import React, { useContext } from 'react'
+import { useForm } from 'react-hook-form'
+import './losi.css'
+import { Conexapi } from '../dadi/Conexapi.jsx'
 
-const Singup = ({ setToggle, setUsetData }) => {
-  const [fromData, setFromData] = useState({
-    name: "",
-    email: "",
-    password: "",
-  });
+const Signup = () => {
 
-  const handledata = (e) => {
-    const { name, value } = e.target;
-    setFromData({ ...fromData, [name]: value });
-  };
+  const {
+    data,
+    setData,
+    setIsLoggedIn
+  } = useContext(Conexapi)
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-
-    setUsetData((prevUsers) => [...prevUsers, fromData]);
-
-    setFromData({
+  const {
+    register,
+    reset,
+    handleSubmit,
+    formState: { errors }
+  } = useForm({
+    mode: "onChange",
+    defaultValues: {
       name: "",
       email: "",
-      password: "",
-    });
+      password: ""
+    }
+  })
 
-    setToggle((prev) => !prev);
-  };
+  const handleform = (formData) => {
+
+    console.log(formData)
+
+    setData(prevData => [...prevData, formData])
+
+    alert("Signup successful")
+
+    reset()
+  }
 
   return (
-    <div className="bg-white w-90 max-w-[90vw] p-8 rounded-2xl shadow-2xl border border-gray-100 flex flex-col gap-6">
-      <h1 className="text-3xl font-bold text-gray-800 text-center">
-        Create Account
-      </h1>
+    <div>
 
-      <p className="text-center text-gray-500 text-sm">
-        Join the Odin Clubhouse
-      </p>
+      <form
+        className="container"
+        onSubmit={handleSubmit(handleform)}
+      >
 
-      <form onSubmit={handleSubmit} className="flex flex-col gap-5">
-        <input
-          required
-          value={fromData.name}
-          name="name"
-          onChange={handledata}
-          className="p-3 border border-gray-300 rounded-lg outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-          type="text"
-          placeholder="Enter your name"
-        />
+        <div className="login">
 
-        <input
-          required
-          value={fromData.email}
-          name="email"
-          onChange={handledata}
-          className="p-3 border border-gray-300 rounded-lg outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-          type="email"
-          placeholder="Enter your email"
-        />
+          <h1>Sign Up</h1>
 
-        <input
-          required
-          value={fromData.password}
-          name="password"
-          onChange={handledata}
-          className="p-3 border border-gray-300 rounded-lg outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-          type="password"
-          placeholder="Enter your password"
-        />
+          <input
+            type="text"
+            placeholder="Enter your name"
+            {...register("name", {
+              required: "Name is required",
+              pattern: {
+                value: /^[A-Za-z]+$/,
+                message: "Name must contain only letters"
+              }
+            })}
+          />
 
-        <button
-          type="submit"
-          className="p-3 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 active:scale-[0.98] transition duration-200"
-        >
-          Sign Up
-        </button>
+          <p className="err">
+            {errors.name && errors.name.message}
+          </p>
 
-        <p className="text-center text-sm text-gray-600">
-          Already have an account?{" "}
-          <span
-            onClick={() => setToggle((prev) => !prev)}
-            className="text-blue-600 font-semibold cursor-pointer hover:underline"
-          >
-            Login here
-          </span>
-        </p>
+          <input
+            type="email"
+            placeholder="Enter your email"
+            {...register("email", {
+              required: "Email is required",
+              pattern: {
+                value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
+                message: "Invalid email address"
+              }
+            })}
+          />
+
+          <p className="err">
+            {errors.email && errors.email.message}
+          </p>
+
+          <input
+            type="password"
+            placeholder="Enter your password"
+            {...register("password", {
+              required: "Password is required",
+              minLength: {
+                value: 6,
+                message: "Password must be at least 6 characters long"
+              },
+              maxLength: {
+                value: 20,
+                message: "Password must be at most 20 characters long"
+              }
+            })}
+          />
+
+          <p className="err">
+            {errors.password && errors.password.message}
+          </p>
+
+          <button type="submit">Sign Up</button>
+
+          <p>
+            You already have an account?
+            <span
+              id="span"
+              onClick={() => setIsLoggedIn(true)}
+            >
+              Login
+            </span>
+          </p>
+
+        </div>
       </form>
     </div>
-  );
-};
+  )
+}
 
-export default Singup;
+export default Signup
